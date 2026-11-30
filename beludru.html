@@ -1219,23 +1219,80 @@
 
     .radios label {
       display: flex;
-      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      gap: 7px;
       align-items: center;
+      font-size: .95rem;
       border: 1px solid rgba(243, 237, 226, .55);
       border-radius: 30px;
-      padding: 5px 14px;
+      padding: 3px 12px;
       cursor: pointer;
-      letter-spacing: 0
+      letter-spacing: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background-color .45s cubic-bezier(.22, .61, .36, 1), color .45s cubic-bezier(.22, .61, .36, 1),
+        border-color .45s cubic-bezier(.22, .61, .36, 1), box-shadow .45s cubic-bezier(.22, .61, .36, 1),
+        transform .25s cubic-bezier(.22, .61, .36, 1)
+    }
+
+    @media (hover: hover) {
+      .radios label:hover {
+        border-color: rgba(243, 237, 226, .9);
+        background-color: rgba(243, 237, 226, .08)
+      }
+    }
+
+    .radios label:active {
+      transform: scale(.97)
     }
 
     .radios label:has(input:checked) {
-      background: var(--cream);
-      color: #6B1F2D
+      background-color: var(--cream);
+      border-color: var(--cream);
+      color: #6B1F2D;
+      box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .55)
     }
 
     .radios input {
-      width: auto;
-      accent-color: #6a0f17
+      appearance: none;
+      -webkit-appearance: none;
+      flex: none;
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      padding: 0;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      display: grid;
+      place-content: center;
+      cursor: pointer
+    }
+
+    .radios input::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), opacity .3s ease
+    }
+
+    .radios input:checked::before {
+      transform: scale(1);
+      opacity: 1
+    }
+
+    .radios input:focus-visible {
+      outline: none
+    }
+
+    .radios label:has(input:focus-visible) {
+      box-shadow: 0 0 0 2px rgba(243, 237, 226, .4)
     }
 
     .row2 {
@@ -5720,6 +5777,14 @@
           <label for="f-nama">Nama
             <input id="f-nama" name="nama" required autocomplete="name" placeholder="Nama Anda">
           </label>
+          <div>
+            <span style="display:block;font-size:.95rem;letter-spacing:.06em;margin-bottom:4px">Kehadiran</span>
+            <div class="radios">
+              <label for="f-hadir"><input type="radio" id="f-hadir" name="hadir" value="Hadir" checked> Hadir</label>
+              <label for="f-tidak"><input type="radio" id="f-tidak" name="hadir" value="Berhalangan">
+                Berhalangan</label>
+            </div>
+          </div>
           <label for="f-ucapan">Ucapan
             <textarea id="f-ucapan" name="ucapan" placeholder="Tuliskan ucapan untuk kedua mempelai"></textarea>
           </label>
@@ -6029,8 +6094,8 @@
 
       /* ---------- Ucapan ---------- */
       var samples = [
-        { n: "Tulang Hotman", u: "Horas! Selamat menempuh hidup baru, semoga menjadi keluarga yang sakinah, mawaddah, warahmah.", s: 1 },
-        { n: "Bude Ratna", u: "Sugeng palakrami, Nduk Sakha dan Nak Iqbal. Mugi dados keluarga ingkang rukun lan bagya.", s: 1 }
+        { n: "Tulang Hotman", h: "Hadir", u: "Horas! Selamat menempuh hidup baru, semoga menjadi keluarga yang sakinah, mawaddah, warahmah.", s: 1 },
+        { n: "Bude Ratna", h: "Hadir", u: "Sugeng palakrami, Nduk Sakha dan Nak Iqbal. Mugi dados keluarga ingkang rukun lan bagya.", s: 1 }
       ];
       var list = document.getElementById("wishes");
       var PER = 3, hal = 0, semua = [];
@@ -6044,7 +6109,8 @@
           var b = document.createElement("b"); b.textContent = w.n;
           if (w.s) { var t = document.createElement("span"); t.className = "sample"; t.textContent = "CONTOH"; b.appendChild(t); }
           var p = document.createElement("p"); p.textContent = w.u;
-          el.append(b, p); list.appendChild(el);
+          if (w.h) { var sm = document.createElement("small"); sm.textContent = w.h; el.append(b, sm, p); } else el.append(b, p);
+          list.appendChild(el);
         });
         nav.hidden = jml < 2; nav.innerHTML = "";
         if (jml < 2) return;
@@ -6071,7 +6137,7 @@
         if (!nama) { msg.hidden = false; msg.textContent = "Isi nama Anda terlebih dahulu."; f.nama.focus(); return; }
         var u = f.ucapan.value.trim();
         if (!u) { msg.hidden = false; msg.textContent = "Tuliskan ucapan Anda terlebih dahulu."; f.ucapan.focus(); return; }
-        var w = { n: nama, u: u };
+        var w = { n: nama, h: f.hadir.value, u: u };
         mine.unshift(w);
         try { localStorage.setItem("ucapan-jl", JSON.stringify(mine)); } catch (e) { }
         render(mine.concat(samples), 0);
