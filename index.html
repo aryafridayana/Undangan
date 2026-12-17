@@ -5620,6 +5620,129 @@
       cursor: wait
     }
 
+    /* --- live streaming: bingkai foto + tombol, dihias bunga di sudut --- */
+    #live {
+      padding-top: 40px !important;
+      padding-bottom: 64px
+    }
+
+    .live-krt {
+      position: relative;
+      max-width: 340px;
+      margin: 4px auto 0;
+      padding: 11px;
+      border-radius: 22px;
+      background: #3f0d16;
+      box-shadow: 0 0 0 1px rgba(201, 169, 106, .6), 0 22px 36px -18px rgba(10, 0, 4, .85)
+    }
+
+    .live-foto {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 3/2;
+      border-radius: 13px;
+      overflow: hidden
+    }
+
+    .live-foto img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 30%;
+      transition: transform 1.2s var(--ease)
+    }
+
+    .live-play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 58px;
+      height: 40px;
+      margin: -20px 0 0 -29px;
+      border-radius: 12px;
+      background: rgba(20, 2, 8, .55);
+      box-shadow: 0 0 0 1px rgba(243, 237, 226, .55);
+      transition: background .3s
+    }
+
+    .live-play::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 12px;
+      border-left: 14px solid var(--cream);
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent
+    }
+
+    .live-btn {
+      position: relative;
+      z-index: 1;
+      display: block;
+      margin-top: 11px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--cream);
+      color: #6b1f2d;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      text-align: center;
+      text-decoration: none;
+      transition: background-color .3s, transform .2s
+    }
+
+    @media (hover:hover) {
+      .live-krt:hover .live-foto img {
+        transform: scale(1.04)
+      }
+
+      .live-krt:hover .live-play {
+        background: rgba(160, 20, 30, .85)
+      }
+
+      .live-btn:hover {
+        background: #fffaf1
+      }
+    }
+
+    .live-btn:active {
+      transform: scale(.98)
+    }
+
+    .live-bg {
+      position: absolute;
+      z-index: 2;
+      height: auto;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(20, 2, 8, .4));
+      animation: pgAngin3 6.4s ease-in-out infinite
+    }
+
+    .live-bg.r {
+      right: -15%;
+      top: -15%;
+      width: 40%;
+      transform-origin: 30% 70%
+    }
+
+    .live-bg.l {
+      left: -17%;
+      bottom: -15%;
+      width: 44%;
+      transform: scaleX(-1);
+      transform-origin: 70% 30%;
+      animation-delay: -3s
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .live-bg {
+        animation: none
+      }
+    }
+
     .mp-foto[src*="wanita"] {
       width: 81% !important
     }
@@ -5888,6 +6011,22 @@
           <div class="ttk"></div>
         </div>
         <p class="tip rv">Geser foto, klik untuk memperbesar</p>
+      </section>
+
+      <!-- ===== LIVE STREAMING ===== -->
+      <section class="velvet" id="live" data-sparks="2">
+        <h2 class="title rv">Live Streaming</h2>
+        <div class="live-krt rv rv-z">
+          <img class="live-bg r" src="aset/panggung/bunga-dahlia.webp" alt="" aria-hidden="true" decoding="async"
+            loading="lazy">
+          <img class="live-bg l" src="aset/panggung/bunga-lili.webp" alt="" aria-hidden="true" decoding="async"
+            loading="lazy">
+          <a class="live-foto" href="https://www.youtube.com/live/sz_JDlZWxN4" target="_blank" rel="noopener"
+            tabindex="-1" aria-hidden="true"><img src="aset/foto/prewed-06.webp" alt="" loading="lazy"
+              decoding="async"><span class="live-play"></span></a>
+          <a class="live-btn" href="https://www.youtube.com/live/sz_JDlZWxN4" target="_blank" rel="noopener"
+            aria-label="Buka siaran langsung di YouTube">Open Link</a>
+        </div>
       </section>
 
       <!-- ===== HADIAH ===== -->
