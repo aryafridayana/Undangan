@@ -5737,6 +5737,38 @@
       animation-delay: -3s
     }
 
+    /* bunga tambahan: tangkai di belakang bingkai, kuntum di depan */
+    .live-bg.l2 {
+      z-index: 0;
+      left: -19%;
+      top: -12%;
+      width: 34%;
+      transform: rotate(-12deg);
+      transform-origin: 70% 90%;
+      animation-delay: -1.4s;
+      animation-duration: 7.2s
+    }
+
+    .live-bg.r2 {
+      z-index: 0;
+      right: -13%;
+      top: 8%;
+      width: 25%;
+      transform: scaleX(-1) rotate(-6deg);
+      transform-origin: 50% 100%;
+      animation-delay: -4.2s;
+      animation-duration: 7.8s
+    }
+
+    .live-bg.b {
+      right: -10%;
+      bottom: -13%;
+      width: 30%;
+      transform: scaleX(-1) rotate(-10deg);
+      transform-origin: 40% 40%;
+      animation-delay: -2.1s
+    }
+
     @media (prefers-reduced-motion:reduce) {
       .live-bg {
         animation: none
@@ -6017,6 +6049,12 @@
       <section class="velvet" id="live" data-sparks="2">
         <h2 class="title rv">Live Streaming</h2>
         <div class="live-krt rv rv-z">
+          <img class="live-bg l2" src="aset/hias/persik.webp" alt="" aria-hidden="true" decoding="async"
+            loading="lazy">
+          <img class="live-bg r2" src="aset/hias/lili.webp" alt="" aria-hidden="true" decoding="async"
+            loading="lazy">
+          <img class="live-bg b" src="aset/mempelai/bunga-peoni.webp" alt="" aria-hidden="true" decoding="async"
+            loading="lazy">
           <img class="live-bg r" src="aset/panggung/bunga-dahlia.webp" alt="" aria-hidden="true" decoding="async"
             loading="lazy">
           <img class="live-bg l" src="aset/panggung/bunga-lili.webp" alt="" aria-hidden="true" decoding="async"
@@ -6325,6 +6363,7 @@
           tanggal: [["lili", 30, 22, -6], ["peoni", 80, 28, 8]],
           acara: [["persik", 6, 28, -8]],
           galeri: [["peoni", 4, 28, 8], ["lili", 58, 22, -6]],
+          live: [["buket", 17, 24, 6, .6]],
           hadiah: [["buket", 26, 30, 6]],
           rsvp: [["lili", 22, 22, -6, .64], ["persik", 66, 28, -8, .64]]
         };
