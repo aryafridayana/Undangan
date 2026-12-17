@@ -5607,6 +5607,14 @@
       }
     }
 
+    /* wedding wish: form dan kartu ucapan tidak tertutup bunga tepi */
+    #rsvp form,
+    #rsvp .wishes {
+      position: relative;
+      max-width: 330px;
+      margin-inline: auto
+    }
+
     .mp-foto[src*="wanita"] {
       width: 81% !important
     }
@@ -6174,7 +6182,7 @@
           acara: [["persik", 6, 28, -8]],
           galeri: [["peoni", 4, 28, 8], ["lili", 58, 22, -6]],
           hadiah: [["buket", 26, 30, 6]],
-          rsvp: [["lili", 22, 22, -6], ["persik", 66, 28, -8]]
+          rsvp: [["lili", 22, 22, -6, .64], ["persik", 66, 28, -8, .64]]
         };
         var semua = [];
         Object.keys(H).forEach(function (id) {
@@ -6186,7 +6194,7 @@
               im.className = "hias"; im.alt = ""; im.setAttribute("aria-hidden", "true");
               im.decoding = "async"; im.loading = "lazy"; im.src = "aset/hias/" + h[0] + ".webp";
               st.width = w + "%"; st.top = h[1] + "%";
-              st[kiri ? "left" : "right"] = (-w * .48).toFixed(1) + "%";
+              st[kiri ? "left" : "right"] = (-w * (h[4] || .48)).toFixed(1) + "%";
               st.setProperty("--fx", kiri ? 1 : -1);
               st.setProperty("--r", (kiri ? h[3] : -h[3]) + "deg");
               st.setProperty("--sw", (kiri ? 2 : -2) + "deg");
@@ -6277,10 +6285,7 @@
       });
 
       /* ---------- Ucapan ---------- */
-      var samples = [
-        { n: "Tulang Hotman", h: "Hadir", u: "Horas! Selamat menempuh hidup baru, semoga menjadi keluarga yang sakinah, mawaddah, warahmah.", s: 1 },
-        { n: "Bude Ratna", h: "Hadir", u: "Sugeng palakrami, Nduk Sakha dan Nak Iqbal. Mugi dados keluarga ingkang rukun lan bagya.", s: 1 }
-      ];
+      var samples = [];
       var list = document.getElementById("wishes");
       var PER = 3, hal = 0, semua = [], terlihat = !("IntersectionObserver" in window);
       if (terlihat) list.classList.add("tampil");
