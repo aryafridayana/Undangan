@@ -5781,7 +5781,7 @@
       background-image: url(aset/hias/pola-ulos.webp), var(--grain-l), linear-gradient(90deg, rgba(40, 6, 14, .26), rgba(40, 6, 14, 0) 24%, rgba(40, 6, 14, 0) 76%, rgba(40, 6, 14, .26));
       background-size: 100% auto, auto, auto;
       background-repeat: repeat-y, repeat, no-repeat;
-      background-position: center 40px, 0 0, 0 0
+      background-position: center var(--py, 40px), 0 0, 0 0
     }
 
     .mp-foto[src*="wanita"] {
@@ -6577,6 +6577,20 @@
         if (n && n.className.split(" ")[0] !== sec.className.split(" ")[0]) { var b = document.createElement("i"); b.className = "seam-b"; b.setAttribute("aria-hidden", "true"); sec.appendChild(b); }
         var m = document.createElement("i"); m.className = "seam"; m.setAttribute("aria-hidden", "true"); sec.insertBefore(m, sec.firstChild);
       });
+    })();
+
+    /* ---------- Motif latar menyambung antarbagian (tidak terpotong di batas) ---------- */
+    (function () {
+      var secs = [].slice.call(document.querySelectorAll("main>.velvet,main>.suede")); if (!secs.length) return;
+      var awal = secs[0], jalan = false;
+      function atur() {
+        jalan = false;
+        var th = awal.offsetWidth * 1000 / 823, y0 = awal.offsetTop;
+        secs.forEach(function (s) { s.style.setProperty("--py", (40 - ((s.offsetTop - y0) % th)).toFixed(1) + "px"); });
+      }
+      function minta() { if (!jalan) { jalan = true; requestAnimationFrame(atur); } }
+      atur(); addEventListener("load", minta); addEventListener("resize", minta);
+      if ("ResizeObserver" in window) new ResizeObserver(minta).observe(document.getElementById("main"));
     })();
 
     /* =====================================================================
