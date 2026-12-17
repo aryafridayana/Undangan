@@ -5615,6 +5615,11 @@
       margin-inline: auto
     }
 
+    #rsvp .send:disabled {
+      opacity: .7;
+      cursor: wait
+    }
+
     .mp-foto[src*="wanita"] {
       width: 81% !important
     }
@@ -6321,25 +6326,51 @@
         render(semua, i);
         var r = list.getBoundingClientRect(); if (r.top < 0) scrollBy({ top: r.top - 90, behavior: reduce ? "auto" : "smooth" });
       }
-      var mine = [];
-      try { mine = JSON.parse(localStorage.getItem("ucapan-jl") || "[]"); } catch (e) { }
-      render(mine.concat(samples));
+      /* ucapan & kehadiran tersimpan di Google Sheet mempelai (Apps Script) */
+      var API = "https://script.google.com/macros/s/AKfycby3cgnh_pKEl7OmZKXT7I_YUIjwr7mNRAB44eDcv0eB9pHZqS-LIeBG_57o3HpIM6ke/exec";
+      var dari = [], mine = [];
+      try { mine = JSON.parse(localStorage.getItem("ucapan-terkirim") || "[]"); } catch (e) { }
+      function gabung() {
+        /* ucapan dari HP ini tampil dulu sampai muncul di daftar Sheet */
+        var ada = {}; dari.forEach(function (w) { ada[w.n + "|" + w.u] = 1; });
+        return mine.filter(function (w) { return !ada[w.n + "|" + w.u]; }).concat(dari, samples);
+      }
+      function muat() {
+        fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!Array.isArray(d)) return; dari = d;
+          var ada = {}; d.forEach(function (w) { ada[w.n + "|" + w.u] = 1; });
+          mine = mine.filter(function (w) { return !ada[w.n + "|" + w.u]; });
+          try { localStorage.setItem("ucapan-terkirim", JSON.stringify(mine)); } catch (e) { }
+          render(gabung());
+        }).catch(function () { });
+      }
+      render(gabung()); muat();
       /* nama pengirim mengikuti nama tamu di link undangan */
       var fNama = document.getElementById("f-nama"), tamu = (h || "").replace(/-/g, " ").trim();
       function isiNama() { if (tamu && !document.getElementById(h)) { fNama.value = tamu; fNama.readOnly = true; fNama.classList.add("terisi"); } }
       isiNama();
+      var kirimBtn = document.querySelector("#rsvpForm .send"), kirimTeks = kirimBtn.textContent, sibuk = false;
       document.getElementById("rsvpForm").addEventListener("submit", function (e) {
-        e.preventDefault();
+        e.preventDefault(); if (sibuk) return;
         var f = e.target, msg = document.getElementById("formMsg"), nama = f.nama.value.trim();
         if (!nama) { msg.hidden = false; msg.textContent = "Isi nama Anda terlebih dahulu."; f.nama.focus(); return; }
         var u = f.ucapan.value.trim();
         if (!u) { msg.hidden = false; msg.textContent = "Tuliskan ucapan Anda terlebih dahulu."; f.ucapan.focus(); return; }
         var w = { n: nama, h: f.hadir.value, u: u };
-        mine.unshift(w);
-        try { localStorage.setItem("ucapan-jl", JSON.stringify(mine)); } catch (e) { }
-        render(mine.concat(samples), 0);
-        msg.hidden = false; msg.textContent = "Terima kasih, " + nama + ". Ucapan Anda sudah terkirim.";
-        f.reset(); isiNama();
+        sibuk = true; kirimBtn.disabled = true; kirimBtn.textContent = "Mengirim…"; msg.hidden = true;
+        fetch(API, { method: "POST", body: new URLSearchParams({ nama: w.n, hadir: w.h, ucapan: w.u }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok) throw 0;
+            mine.unshift(w);
+            try { localStorage.setItem("ucapan-terkirim", JSON.stringify(mine)); } catch (e) { }
+            render(gabung(), 0);
+            msg.hidden = false; msg.textContent = "Terima kasih, " + nama + ". Ucapan Anda sudah terkirim.";
+            f.reset(); isiNama();
+            document.dispatchEvent(new Event("ucapan-terkirim"));
+          })
+          .catch(function () { msg.hidden = false; msg.textContent = "Maaf, ucapan belum terkirim. Periksa koneksi internet lalu coba lagi."; })
+          .then(function () { sibuk = false; kirimBtn.disabled = false; kirimBtn.textContent = kirimTeks; });
       });
 
       /* ---------- Animasi muncul saat digulir ---------- */
@@ -6546,7 +6577,7 @@
         setTimeout(function () { kado.classList.remove("goyang"); kadoMain(); }, reduce ? 0 : 420);
       });
       $$(".copy").forEach(function (b) { b.addEventListener("click", function () { var m = mid(b); burst(m[0], m[1], 8); }); });
-      $("#rsvpForm").addEventListener("submit", function () { if (!$("#formMsg").hidden && /^Terima/.test($("#formMsg").textContent)) { var m = mid($(".send")); burst(m[0], m[1] - 60, 36); } });
+      document.addEventListener("ucapan-terkirim", function () { var m = mid($(".send")); burst(m[0], m[1] - 60, 36); });
 
       /* ---------- Musik ---------- */
       var mus = $("#mus"), ac, out, on = false, timer, step = 0, next = 0, el;
