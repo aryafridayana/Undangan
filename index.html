@@ -6181,8 +6181,9 @@
     <footer>SAKHA &amp; IQBAL · 03.01.2027
       <details class="credit">
         <summary>Kredit foto</summary>
-        <p>Foto mempelai &amp; galeri, rangkaian bunga, wayang, dan latar tirai: dari pemilik undangan.</p>
-        <p>Kuntum kecil yang berjatuhan disusun dari foto Wikimedia Commons (dipotong, diwarnai ulang, digabung),
+        <p>Foto mempelai &amp; galeri, rangkaian bunga, kuntum yang berjatuhan, wayang, dan latar tirai: dari pemilik
+          undangan.</p>
+        <p>Bunga di dalam kotak kado disusun dari foto Wikimedia Commons (dipotong, diwarnai ulang, digabung),
           berlisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA
             4.0</a>. Foto oleh: Mustang Joe, Nino Barbieri, Olegivvit, Balise42, Filo gèn', Laitche, Kurt Stüber,
           Leonora Enking, Tubifex, Rabe! &amp; Fmi2012, B.navez, ChickenFreak, Dusan Bicanski. Rincian: <a
@@ -6616,7 +6617,7 @@
         var k = document.createElement("canvas"), g = k.getContext("2d"), s = 20; k.width = k.height = 48; g.translate(24, 24);
         var l = g.createLinearGradient(0, -s, 0, s); l.addColorStop(0, c[0]); l.addColorStop(1, c[1]); g.fillStyle = l; g.beginPath(); g.moveTo(0, s); g.bezierCurveTo(-s * 1.1, s * .2, -s * .8, -s, 0, -s * .72); g.bezierCurveTo(s * .8, -s, s * 1.1, s * .2, 0, s); g.fill(); return k;
       });
-      var KU = ["wrose", "bur", "dusty", "ivory", "wine", "hydr", "blush", "ddusty"].map(function (k) { var i = new Image(); i.decoding = "async"; i.src = "aset/bunga/k-" + k + ".webp"; if (i.decode) i.decode().catch(function () { }); return i; });
+      var KU = ["mawar", "putih", "anemon", "peoni", "lili", "alstro", "peonip", "anyelir"].map(function (k) { var i = new Image(); i.decoding = "async"; i.src = "aset/bunga/kt-" + k + ".webp"; if (i.decode) i.decode().catch(function () { }); return i; });
       function left() { return Math.max(0, (W - 480) / 2); }
       function petal(top) { return { t: 0, x: left() + Math.random() * Math.min(480, W), y: top ? -20 : Math.random() * H, vx: -.2 + Math.random() * .4, vy: .45 + Math.random() * .7, s: 6 + Math.random() * 7, a: Math.random() * 6.3, va: -.02 + Math.random() * .04, f: Math.random() * 6.3, vf: .02 + Math.random() * .03, c: COL[Math.random() * COL.length | 0], life: Infinity }; }
       function burst(x, y, n) {
