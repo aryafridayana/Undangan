@@ -58,7 +58,7 @@
   <div class="kartu">
     <label for="pesan">Pesan WhatsApp</label>
     <textarea id="pesan" style="min-height:190px"></textarea>
-    <small class="ket">{nama} dan {link} otomatis diganti dengan nama dan link setiap tamu.</small>
+    <small class="ket">{nama} dan {link} otomatis diganti dengan nama dan link setiap tamu.<br>Format WhatsApp: <b>*tebal*</b> · <i>_miring_</i> · <s>~coret~</s></small>
   </div>
 
   <div class="baris">
@@ -83,7 +83,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var BAWAAN = "Assalamu'alaikum Warahmatullahi Wabarakatuh\n\nKepada Yth.\n{nama}\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:\n\nSakha & Iqbal\nMinggu, 3 Januari 2027\nExecutive Club Persada, Halim Perdanakusuma\n\nInfo lengkap acara ada di link berikut:\n{link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Warahmatullahi Wabarakatuh";
+  var BAWAAN = "Assalamu'alaikum Warahmatullahi Wabarakatuh\n\nKepada Yth.\n*{nama}*\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:\n\n*Sakha & Iqbal*\nMinggu, 3 Januari 2027\nExecutive Club Persada, Halim Perdanakusuma\n\n*Info lengkap acara* ada di link berikut:\n{link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Warahmatullahi Wabarakatuh";
   function simpan(k, v) { try { localStorage.setItem("buatlink-" + k, v); } catch (e) {} }
   function ambil(k) { try { return localStorage.getItem("buatlink-" + k); } catch (e) { return null; } }
   $("pesan").value = ambil("pesan") || BAWAAN;
