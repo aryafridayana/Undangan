@@ -28,6 +28,13 @@
   .tamu .baris{margin-top:0}
   .tamu button{padding:7px 11px;font-size:.92rem}
   .tamu a{display:inline-block;padding:7px 11px;font-size:.92rem;border-radius:10px;background:#1f8f4e;color:#fff;text-decoration:none}
+  .tamu .tgl{color:var(--redup);font-size:.8rem;font-weight:400;margin-left:6px}
+  .tamu.kirim{opacity:.72}
+  .tamu .cek{display:inline-flex;align-items:center;gap:6px;font-weight:400;font-size:.92rem;margin:0 0 8px;cursor:pointer}
+  .tamu .cek input{width:auto;margin:0}
+  .tamu button.hapus{border-color:#a33;color:#a33}
+  h2{font-size:1.2rem;color:var(--aksen);margin:32px 0 4px}
+  #cari{margin:8px 0 12px}
   .ok{background:#2f6b3a!important;border-color:#2f6b3a!important;color:#fff!important}
 </style>
 </head>
@@ -58,10 +65,20 @@
     <button id="buat" type="button">Buat link</button>
     <button id="salinSemua" type="button" class="garis">Salin semua link</button>
     <button id="unduh" type="button" class="garis">Unduh daftar (CSV)</button>
+    <button id="simpanSemua" type="button">Simpan semua</button>
   </div>
 
   <p class="ringkas" id="ringkas"></p>
   <div id="hasil"></div>
+
+  <h2>Tersimpan</h2>
+  <p class="ringkas" id="ringkasSimpan"></p>
+  <input id="cari" type="search" placeholder="Cari nama tamu…">
+  <div id="tersimpan"></div>
+  <div class="baris">
+    <button id="unduhSimpan" type="button" class="garis">Unduh tersimpan (CSV)</button>
+    <button id="hapusSemua" type="button" class="garis hapus" style="border-color:#a33;color:#a33">Hapus semua</button>
+  </div>
 </main>
 <script>
 (function () {
@@ -91,26 +108,79 @@
     daftar = nama.map(function (n) { var l = linkUntuk(n); return { nama: n, link: l, pesan: templat.split("{nama}").join(n).split("{link}").join(l) }; });
     var hasil = $("hasil"); hasil.innerHTML = "";
     $("ringkas").textContent = daftar.length ? daftar.length + " tamu" : "Belum ada nama. Tulis nama tamu dulu, satu per baris.";
-    daftar.forEach(function (d) {
-      var el = document.createElement("div"); el.className = "tamu";
-      var b = document.createElement("b"); b.textContent = d.nama;
-      var c = document.createElement("code"); c.textContent = d.link;
-      var br = document.createElement("div"); br.className = "baris";
-      var s1 = document.createElement("button"); s1.type = "button"; s1.className = "garis"; s1.textContent = "Salin link"; s1.onclick = function () { salin(d.link, s1); };
-      var s2 = document.createElement("button"); s2.type = "button"; s2.className = "garis"; s2.textContent = "Salin pesan"; s2.onclick = function () { salin(d.pesan, s2); };
-      var wa = document.createElement("a"); wa.href = "https://wa.me/?text=" + encodeURIComponent(d.pesan); wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "Kirim lewat WhatsApp";
-      var buka = document.createElement("a"); buka.href = d.link; buka.target = "_blank"; buka.rel = "noopener"; buka.textContent = "Coba buka"; buka.style.background = "#7a6650";
-      br.append(s1, s2, wa, buka); el.append(b, c, br); hasil.appendChild(el);
-    });
+    daftar.forEach(function (d) { hasil.appendChild(kartu(d, false)); });
   }
+
+  /* ---- daftar tersimpan (di browser ini) ---- */
+  var simpanan = [];
+  try { simpanan = JSON.parse(ambil("tersimpan") || "[]") || []; } catch (e) { simpanan = []; }
+  function tulisSimpanan() { simpan("tersimpan", JSON.stringify(simpanan)); tampilSimpanan(); }
+  function cariSimpan(nama) { for (var i = 0; i < simpanan.length; i++) if (simpanan[i].nama.toLowerCase() === nama.toLowerCase()) return i; return -1; }
+  function simpanTamu(d) {
+    var i = cariSimpan(d.nama), lama = i >= 0 ? simpanan[i] : null;
+    var baru = { nama: d.nama, link: d.link, pesan: d.pesan, waktu: Date.now(), terkirim: lama ? lama.terkirim : false };
+    if (i >= 0) simpanan[i] = baru; else simpanan.unshift(baru);
+  }
+  function tanggal(t) { var d = new Date(t); return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); }
+
+  function kartu(d, tersimpan) {
+    var el = document.createElement("div"); el.className = "tamu" + (tersimpan && d.terkirim ? " kirim" : "");
+    var b = document.createElement("b"); b.textContent = d.nama;
+    if (tersimpan) { var t = document.createElement("span"); t.className = "tgl"; t.textContent = "· disimpan " + tanggal(d.waktu); b.appendChild(t); }
+    var c = document.createElement("code"); c.textContent = d.link;
+    var br = document.createElement("div"); br.className = "baris";
+    var s1 = document.createElement("button"); s1.type = "button"; s1.className = "garis"; s1.textContent = "Salin link"; s1.onclick = function () { salin(d.link, s1); };
+    var s2 = document.createElement("button"); s2.type = "button"; s2.className = "garis"; s2.textContent = "Salin pesan"; s2.onclick = function () { salin(d.pesan, s2); };
+    var wa = document.createElement("a"); wa.href = "https://wa.me/?text=" + encodeURIComponent(d.pesan); wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "Kirim lewat WhatsApp";
+    var buka = document.createElement("a"); buka.href = d.link; buka.target = "_blank"; buka.rel = "noopener"; buka.textContent = "Coba buka"; buka.style.background = "#7a6650";
+    br.append(s1, s2, wa, buka);
+    if (tersimpan) {
+      wa.addEventListener("click", function () { if (!d.terkirim) { d.terkirim = true; setTimeout(tulisSimpanan, 300); } });
+      var lab = document.createElement("label"); lab.className = "cek";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!d.terkirim;
+      cb.onchange = function () { d.terkirim = cb.checked; tulisSimpanan(); };
+      lab.append(cb, document.createTextNode("Sudah dikirim"));
+      var h = document.createElement("button"); h.type = "button"; h.className = "garis hapus"; h.textContent = "Hapus";
+      h.onclick = function () { if (confirm("Hapus " + d.nama + " dari daftar tersimpan?")) { simpanan.splice(simpanan.indexOf(d), 1); tulisSimpanan(); } };
+      br.appendChild(h);
+      el.append(b, c, lab, br);
+    } else {
+      var sv = document.createElement("button"); sv.type = "button"; sv.textContent = cariSimpan(d.nama) >= 0 ? "Perbarui simpanan" : "Simpan";
+      sv.onclick = function () { simpanTamu(d); tulisSimpanan(); sv.textContent = "Tersimpan"; sv.classList.add("ok"); };
+      br.appendChild(sv);
+      el.append(b, c, br);
+    }
+    return el;
+  }
+  function tampilSimpanan() {
+    var box = $("tersimpan"), q = $("cari").value.trim().toLowerCase(); box.innerHTML = "";
+    var kirim = simpanan.filter(function (d) { return d.terkirim; }).length;
+    $("ringkasSimpan").textContent = simpanan.length ? simpanan.length + " tamu tersimpan · " + kirim + " sudah dikirim · " + (simpanan.length - kirim) + " belum" : "Belum ada yang disimpan. Buat link lalu tekan \"Simpan\" atau \"Simpan semua\".";
+    simpanan.filter(function (d) { return !q || d.nama.toLowerCase().indexOf(q) >= 0; })
+      .forEach(function (d) { box.appendChild(kartu(d, true)); });
+  }
+  $("cari").addEventListener("input", tampilSimpanan);
+  $("simpanSemua").onclick = function () {
+    buat(); if (!daftar.length) return;
+    for (var i = daftar.length - 1; i >= 0; i--) simpanTamu(daftar[i]);
+    tulisSimpanan(); buat();
+    var t = $("simpanSemua"); t.textContent = daftar.length + " tersimpan"; t.classList.add("ok");
+    setTimeout(function () { t.textContent = "Simpan semua"; t.classList.remove("ok"); }, 1600);
+  };
+  $("hapusSemua").onclick = function () { if (simpanan.length && confirm("Hapus semua " + simpanan.length + " tamu tersimpan?")) { simpanan = []; tulisSimpanan(); } };
+  $("unduhSimpan").onclick = function () { unduhCSV(simpanan, "link-undangan-tersimpan.csv", true); };
+  tampilSimpanan();
   $("buat").onclick = buat;
   $("salinSemua").onclick = function () { if (!daftar.length) buat(); salin(daftar.map(function (d) { return d.nama + "\t" + d.link; }).join("\n"), $("salinSemua")); };
   $("unduh").onclick = function () {
-    if (!daftar.length) buat(); if (!daftar.length) return;
-    var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
-    var csv = "﻿Nama,Link,Pesan\n" + daftar.map(function (d) { return [d.nama, d.link, d.pesan].map(q).join(","); }).join("\n");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "link-undangan.csv"; a.click();
+    if (!daftar.length) buat(); unduhCSV(daftar, "link-undangan.csv", false);
   };
+  function unduhCSV(isi, berkas, status) {
+    if (!isi.length) return;
+    var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var csv = "\ufeffNama,Link,Pesan" + (status ? ",Status" : "") + "\n" + isi.map(function (d) { var r = [d.nama, d.link, d.pesan]; if (status) r.push(d.terkirim ? "Sudah dikirim" : "Belum"); return r.map(q).join(","); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = berkas; a.click();
+  }
   if ($("nama").value.trim()) buat();
 })();
 </script>
