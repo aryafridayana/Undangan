@@ -35,6 +35,8 @@
   .tamu .cek input{width:auto;margin:0}
   .tamu button.hapus{border-color:#a33;color:#a33}
   h2{font-size:1.2rem;color:var(--aksen);margin:32px 0 4px}
+  #status.ok{color:#2f6b3a}
+  #status.err{color:#a33}
   #cari{margin:8px 0 12px}
   .ok{background:#2f6b3a!important;border-color:#2f6b3a!important;color:#fff!important}
 </style>
@@ -73,6 +75,14 @@
   <div id="hasil"></div>
 
   <h2>Tersimpan</h2>
+  <div class="kartu" style="margin-top:8px">
+    <label for="kunci">Kunci Google Sheet</label>
+    <div class="baris" style="margin-top:0;flex-wrap:nowrap">
+      <input id="kunci" type="password" autocomplete="current-password" placeholder="Kata sandi daftar tamu">
+      <button id="sambung" type="button">Sambungkan</button>
+    </div>
+    <small class="ket" id="status">Isi kunci supaya daftar tersimpan di Google Sheet dan bisa dibuka dari HP mana saja.</small>
+  </div>
   <p class="ringkas" id="ringkasSimpan"></p>
   <input id="cari" type="search" placeholder="Cari nama tamu…">
   <div id="tersimpan"></div>
@@ -112,7 +122,49 @@
     daftar.forEach(function (d) { hasil.appendChild(kartu(d, false)); });
   }
 
-  /* ---- daftar tersimpan (di browser ini) ---- */
+  /* ---- daftar tersimpan: Google Sheet (pakai kunci) + salinan di browser ini ---- */
+  var API = "https://script.google.com/macros/s/AKfycby3cgnh_pKEl7OmZKXT7I_YUIjwr7mNRAB44eDcv0eB9pHZqS-LIeBG_57o3HpIM6ke/exec";
+  var kunci = ambil("kunci") || "";
+  $("kunci").value = kunci;
+  var antre = Promise.resolve();
+  function status(t, jenis) { var el = $("status"); el.textContent = t; el.className = "ket" + (jenis ? " " + jenis : ""); }
+  function ringkas(d) { return { nama: d.nama, link: d.link, pesan: d.pesan, terkirim: !!d.terkirim }; }
+  function terima(list) {
+    if (!Array.isArray(list)) return;
+    simpanan = list; simpan("tersimpan", JSON.stringify(simpanan)); simpan("sinkron-" + API.slice(-12), "1"); tampilSimpanan();
+  }
+  function gagal(j) {
+    if (j && j.err === "kunci") status("Kunci salah. Periksa lagi kata sandinya.", "err");
+    else status("Gagal tersambung ke Google Sheet. Perubahan tetap tersimpan di HP ini; coba lagi nanti.", "err");
+  }
+  function minta(url, opsi) {
+    return fetch(url, opsi).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw j || {}; return j; });
+  }
+  /* kirim perubahan ke Sheet, satu per satu berurutan */
+  function kirimSheet(aksi, data) {
+    if (!kunci) return;
+    antre = antre.then(function () {
+      status("Menyimpan ke Google Sheet…");
+      var b = new URLSearchParams(data || {}); b.set("aksi", aksi); b.set("kunci", kunci);
+      return minta(API, { method: "POST", body: b }).then(function (j) { terima(j.data); status("Tersimpan di Google Sheet ✓", "ok"); }, gagal);
+    });
+  }
+  function muatSheet() {
+    if (!kunci) { status("Belum tersambung ke Google Sheet. Untuk sementara daftar hanya tersimpan di HP ini."); return; }
+    status("Memuat dari Google Sheet…");
+    minta(API + "?aksi=tamu&kunci=" + encodeURIComponent(kunci)).then(function (j) {
+      var pertama = ambil("sinkron-" + API.slice(-12)) !== "1";
+      var ada = {}; j.data.forEach(function (d) { ada[d.nama.toLowerCase()] = 1; });
+      var lokal = pertama ? simpanan.filter(function (d) { return !ada[d.nama.toLowerCase()]; }) : [];
+      terima(j.data);
+      status("Tersambung ke Google Sheet ✓", "ok");
+      /* pertama kali tersambung: unggah daftar lama dari HP ini */
+      if (lokal.length) kirimSheet("tamu-simpan", { data: JSON.stringify(lokal.map(ringkas)) });
+    }, gagal);
+  }
+  $("sambung").onclick = function () { kunci = $("kunci").value.trim(); simpan("kunci", kunci); muatSheet(); };
+  $("kunci").addEventListener("keydown", function (e) { if (e.key === "Enter") $("sambung").click(); });
+
   var simpanan = [];
   try { simpanan = JSON.parse(ambil("tersimpan") || "[]") || []; } catch (e) { simpanan = []; }
   function tulisSimpanan() { simpan("tersimpan", JSON.stringify(simpanan)); tampilSimpanan(); }
@@ -136,18 +188,18 @@
     var buka = document.createElement("a"); buka.href = d.link; buka.target = "_blank"; buka.rel = "noopener"; buka.textContent = "Coba buka"; buka.style.background = "#7a6650";
     br.append(s1, s2, wa, buka);
     if (tersimpan) {
-      wa.addEventListener("click", function () { if (!d.terkirim) { d.terkirim = true; setTimeout(tulisSimpanan, 300); } });
+      wa.addEventListener("click", function () { if (!d.terkirim) { d.terkirim = true; setTimeout(tulisSimpanan, 300); kirimSheet("tamu-status", { nama: d.nama, terkirim: "1" }); } });
       var lab = document.createElement("label"); lab.className = "cek";
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!d.terkirim;
-      cb.onchange = function () { d.terkirim = cb.checked; tulisSimpanan(); };
+      cb.onchange = function () { d.terkirim = cb.checked; tulisSimpanan(); kirimSheet("tamu-status", { nama: d.nama, terkirim: cb.checked ? "1" : "0" }); };
       lab.append(cb, document.createTextNode("Sudah dikirim"));
       var h = document.createElement("button"); h.type = "button"; h.className = "garis hapus"; h.textContent = "Hapus";
-      h.onclick = function () { if (confirm("Hapus " + d.nama + " dari daftar tersimpan?")) { simpanan.splice(simpanan.indexOf(d), 1); tulisSimpanan(); } };
+      h.onclick = function () { if (confirm("Hapus " + d.nama + " dari daftar tersimpan?")) { simpanan.splice(simpanan.indexOf(d), 1); tulisSimpanan(); kirimSheet("tamu-hapus", { nama: d.nama }); } };
       br.appendChild(h);
       el.append(b, c, lab, br);
     } else {
       var sv = document.createElement("button"); sv.type = "button"; sv.textContent = cariSimpan(d.nama) >= 0 ? "Perbarui simpanan" : "Simpan";
-      sv.onclick = function () { simpanTamu(d); tulisSimpanan(); sv.textContent = "Tersimpan"; sv.classList.add("ok"); };
+      sv.onclick = function () { simpanTamu(d); tulisSimpanan(); kirimSheet("tamu-simpan", { data: JSON.stringify([ringkas(simpanan[cariSimpan(d.nama)])]) }); sv.textContent = "Tersimpan"; sv.classList.add("ok"); };
       br.appendChild(sv);
       el.append(b, c, br);
     }
@@ -165,12 +217,14 @@
     buat(); if (!daftar.length) return;
     for (var i = daftar.length - 1; i >= 0; i--) simpanTamu(daftar[i]);
     tulisSimpanan(); buat();
+    kirimSheet("tamu-simpan", { data: JSON.stringify(daftar.map(function (d) { return ringkas(simpanan[cariSimpan(d.nama)]); })) });
     var t = $("simpanSemua"); t.textContent = daftar.length + " tersimpan"; t.classList.add("ok");
     setTimeout(function () { t.textContent = "Simpan semua"; t.classList.remove("ok"); }, 1600);
   };
-  $("hapusSemua").onclick = function () { if (simpanan.length && confirm("Hapus semua " + simpanan.length + " tamu tersimpan?")) { simpanan = []; tulisSimpanan(); } };
+  $("hapusSemua").onclick = function () { if (simpanan.length && confirm("Hapus semua " + simpanan.length + " tamu tersimpan?")) { simpanan = []; tulisSimpanan(); kirimSheet("tamu-hapus", { semua: "1" }); } };
   $("unduhSimpan").onclick = function () { unduhCSV(simpanan, "link-undangan-tersimpan.csv", true); };
   tampilSimpanan();
+  muatSheet();
   $("buat").onclick = buat;
   $("salinSemua").onclick = function () { if (!daftar.length) buat(); salin(daftar.map(function (d) { return d.nama + "\t" + d.link; }).join("\n"), $("salinSemua")); };
   $("unduh").onclick = function () {
