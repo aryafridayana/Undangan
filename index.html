@@ -5660,6 +5660,16 @@
     }
 
     /* wedding wish: form dan kartu ucapan tidak tertutup bunga tepi */
+    .rsvp-tutup {
+      max-width: 300px;
+      margin: 0 auto 18px;
+      text-align: center;
+      font-style: italic;
+      line-height: 1.6;
+      color: #e9dcc6;
+      opacity: .9
+    }
+
     #rsvp form,
     #rsvp .wishes {
       position: relative;
@@ -6199,6 +6209,7 @@
           <p id="formMsg" class="ok" hidden></p>
           <button class="send" type="submit">Kirim</button>
         </form>
+        <p class="rsvp-tutup rv" id="rsvpTutup" hidden>Ucapan dan konfirmasi kehadiran hanya dapat dikirim melalui link undangan pribadi yang kami bagikan.</p>
         <div class="wishes" id="wishes"></div>
       </section>
       <div class="pita-seam" data-floral="pita"></div>
@@ -6261,7 +6272,11 @@
 
       /* ---------- Nama tamu dari link: ...silastone/#Bapak-Budi-Santoso ---------- */
       var h = new URLSearchParams(location.search).get("to") || decodeURIComponent((location.hash || "").slice(1));
-      if (h && !document.getElementById(h)) document.getElementById("guestName").textContent = h.replace(/-/g, " ");
+      var namaTamu = (h && !document.getElementById(h)) ? h.replace(/-/g, " ").trim() : "";
+      if (namaTamu) document.getElementById("guestName").textContent = namaTamu;
+      /* ucapan hanya bisa dikirim dari link undangan pribadi */
+      if (namaTamu) document.getElementById("f-nama").value = namaTamu;
+      else { document.getElementById("rsvpForm").style.display = "none"; document.getElementById("rsvpTutup").hidden = false; }
       /* nama panjang: kecilkan huruf sampai muat 2 baris, atau 3 baris untuk nama sangat panjang */
       (function () {
         var el = document.getElementById("guestName");
