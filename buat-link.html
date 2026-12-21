@@ -78,7 +78,8 @@
   <div class="kartu" style="margin-top:8px">
     <label for="kunci">Kunci Google Sheet</label>
     <div class="baris" style="margin-top:0;flex-wrap:nowrap">
-      <input id="kunci" type="password" autocomplete="current-password" placeholder="Kata sandi daftar tamu">
+      <input id="kunci" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Kata sandi daftar tamu">
+      <button id="lihat" type="button" class="garis" aria-label="Lihat kata sandi">Lihat</button>
       <button id="sambung" type="button">Sambungkan</button>
     </div>
     <small class="ket" id="status">Isi kunci supaya daftar tersimpan di Google Sheet dan bisa dibuka dari HP mana saja.</small>
@@ -163,6 +164,7 @@
     }, gagal);
   }
   $("sambung").onclick = function () { kunci = $("kunci").value.trim(); simpan("kunci", kunci); muatSheet(); };
+  $("lihat").onclick = function () { var k = $("kunci"), x = k.type === "password"; k.type = x ? "text" : "password"; this.textContent = x ? "Sembunyikan" : "Lihat"; };
   $("kunci").addEventListener("keydown", function (e) { if (e.key === "Enter") $("sambung").click(); });
 
   var simpanan = [];
