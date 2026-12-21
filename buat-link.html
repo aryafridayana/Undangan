@@ -106,8 +106,9 @@
   var daftar = [];
   function linkUntuk(nama) {
     var dasar = $("alamat").value.trim().split("#")[0];
-    /* spasi jadi "-", karakter lain dikodekan agar aman di link */
-    return dasar + "#" + encodeURIComponent(nama.replace(/\s+/g, "-"));
+    /* tanda "-" asli jadi "~", spasi jadi "-", karakter lain dikodekan agar aman di link */
+    var k = nama.trim().replace(/-/g, "~").replace(/\s+/g, "-");
+    return dasar + "#" + encodeURIComponent(k).replace(/[!'()*]/g, function (c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); });
   }
   function salin(teks, tombol) {
     function selesai() { var t = tombol.textContent; tombol.textContent = "Tersalin"; tombol.classList.add("ok"); setTimeout(function () { tombol.textContent = t; tombol.classList.remove("ok"); }, 1400); }
@@ -115,7 +116,9 @@
     function cadangan() { var a = document.createElement("textarea"); a.value = teks; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); selesai(); } catch (e) {} a.remove(); }
   }
   function buat() {
-    var nama = $("nama").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    /* baris judul seperti *Daftar Tamu* dilewati */
+    var nama = $("nama").value.split("\n").map(function (s) { return s.trim().replace(/\s+/g, " "); })
+      .filter(function (s) { return s && !/^\*[^*]*\*:?$/.test(s); });
     var templat = $("pesan").value;
     daftar = nama.map(function (n) { var l = linkUntuk(n); return { nama: n, link: l, pesan: templat.split("{nama}").join(n).split("{link}").join(l) }; });
     var hasil = $("hasil"); hasil.innerHTML = "";

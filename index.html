@@ -625,6 +625,20 @@
       color: #d9d2c3
     }
 
+    .cv-hint .guest .nm {
+      display: block
+    }
+
+    .cv-hint .guest .jabatan {
+      display: block;
+      margin-top: .3em;
+      font-size: .66em;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: .02em;
+      color: #eadfcd
+    }
+
     .cv-hint .guest strong {
       display: block;
       max-width: 82%;
@@ -6272,23 +6286,45 @@
 
       /* ---------- Nama tamu dari link: ...silastone/#Bapak-Budi-Santoso ---------- */
       var h = new URLSearchParams(location.search).get("to") || decodeURIComponent((location.hash || "").slice(1));
-      var namaTamu = (h && !document.getElementById(h)) ? h.replace(/-/g, " ").trim() : "";
-      if (namaTamu) document.getElementById("guestName").textContent = namaTamu;
+      var namaTamu = (h && !document.getElementById(h)) ? h.replace(/-/g, " ").replace(/~/g, "-").replace(/\s+/g, " ").trim() : "";
+      if (namaTamu) {
+        /* "Bapak Agus - Owner PT ... & Partner": nama besar, jabatan lebih kecil di bawahnya */
+        var gn = document.getElementById("guestName"), pos = namaTamu.indexOf(" - ");
+        if (pos > 0) {
+          gn.textContent = "";
+          var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = namaTamu.slice(0, pos);
+          gn.appendChild(nm);
+          var jb = document.createElement("span"); jb.className = "jabatan"; jb.textContent = namaTamu.slice(pos + 3);
+          gn.appendChild(jb);
+        } else gn.textContent = namaTamu;
+      }
       /* ucapan hanya bisa dikirim dari link undangan pribadi */
-      if (namaTamu) document.getElementById("f-nama").value = namaTamu;
+      if (namaTamu) document.getElementById("f-nama").value = namaTamu.split(" - ")[0];
       else { document.getElementById("rsvpForm").style.display = "none"; document.getElementById("rsvpTutup").hidden = false; }
-      /* nama panjang: kecilkan huruf sampai muat 2 baris, atau 3 baris untuk nama sangat panjang */
+      /* nama panjang: kecilkan huruf sampai muat 2 baris, atau 3 baris untuk nama sangat panjang;
+         jabatan (setelah " - ") diatur terpisah, maksimal 3 baris */
       (function () {
         var el = document.getElementById("guestName");
+        function baris(x, lh) { return Math.round(x.offsetHeight / lh); }
         function pas() {
-          el.style.fontSize = "";
-          var em = 1.3, lh, i = 0;
+          var nm = el.querySelector(".nm") || el, jb = el.querySelector(".jabatan");
+          var em = 1.3, i = 0, lh;
+          if (jb) jb.style.fontSize = "";
           while (i++ < 12) {
             el.style.fontSize = em + "em";
-            lh = parseFloat(getComputedStyle(el).lineHeight) || el.offsetHeight;
-            var baris = Math.round(el.offsetHeight / lh);
-            if (baris <= 2 || (em <= .96 && baris <= 3) || em <= .72) break;
+            lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+            var b = nm === el ? baris(el, lh) : Math.round(nm.getBoundingClientRect().height / lh);
+            if (b <= 2 && !(nm === el && b > 2) || (em <= .96 && b <= 3) || em <= .72) break;
             em = Math.round((em - .06) * 100) / 100;
+          }
+          if (jb) {
+            var f = .66, j = 0;
+            while (j++ < 8) {
+              jb.style.fontSize = f + "em";
+              var jl = parseFloat(getComputedStyle(jb).lineHeight) || 14;
+              if (Math.round(jb.offsetHeight / jl) <= 3 || f <= .5) break;
+              f = Math.round((f - .03) * 100) / 100;
+            }
           }
         }
         pas();
