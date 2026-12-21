@@ -6789,7 +6789,8 @@
         E.t.opacity = cl((c - .45) * 2.4).toFixed(3); E.t.transform = "translate3d(0," + ((1 - c) * 30).toFixed(1) + "px,0) scale(" + (.94 + k * .06).toFixed(4) + ")";
         E.f.transform = "scale(" + (.94 + k * .1).toFixed(4) + ")"; E.m.transform = "translate3d(0," + (k * 14).toFixed(1) + "px,0)";
         E.l.transform = "scaleX(" + (1 - c * .91).toFixed(4) + ") skewX(" + (-c * 1.5).toFixed(2) + "deg)"; E.r.transform = "scaleX(" + (1 - c * .91).toFixed(4) + ") skewX(" + (c * 1.5).toFixed(2) + "deg)";
-        if ((c > .3) !== mekar) { mekar = c > .3; pin.classList.toggle("mekar", mekar); }
+        /* ambang ganda: mekar di atas .3, baru kuncup lagi di bawah .08, agar bunga tidak berkedip */
+        if (!mekar && c > .3) { mekar = true; pin.classList.add("mekar"); } else if (mekar && c < .08) { mekar = false; pin.classList.remove("mekar"); }
         E.a.opacity = E.b.opacity = c.toFixed(3); E.a.transform = E.b.transform = "scale(" + (.6 + c * .4).toFixed(4) + ")"; E.i.opacity = cl(1 - c * 5).toFixed(3);
         last = now; if (now !== goal) requestAnimationFrame(glide); else { anim = false; lt = 0; }
       }
@@ -6808,7 +6809,8 @@
       var simpan = [];
       addEventListener("load", function () {
         setTimeout(function () {
-          $$("main img").forEach(function (i) { i.loading = "eager"; i.decoding = "sync"; if (i.src && i.decode) i.decode().catch(function () { }); });
+          /* jangan ubah decoding gambar yang sudah tampil: di Safari gambar bisa hilang sesaat */
+          $$("main img").forEach(function (i) { if (i.loading === "lazy") i.loading = "eager"; if (i.src && !i.complete && i.decode) i.decode().catch(function () { }); });
           ["aset/foto/kain-ulos.webp", "aset/foto/kain-batik.webp"].forEach(function (u) { var i = new Image(); i.src = u; simpan.push(i); if (i.decode) i.decode().catch(function () { }); });
         }, 300);
       });
